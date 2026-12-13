@@ -19,13 +19,13 @@ See here for details: https://projects.blender.org/blender/blender/issues/155858
 ![REMeshEditorTitle](https://github.com/NSACloud/RE-Mesh-Editor/assets/46909075/156d0b53-ff4f-43db-9a3d-9e0cbd71326e)
 
 
-**V0.66 (3/20/2026) | [Planned Features](https://github.com/NSACloud/RE-Mesh-Editor/milestone/1) | [Change Log](https://github.com/NSACloud/RE-Mesh-Editor?tab=readme-ov-file#change-log)**
+**V0.66.1 (12/13/2026) | [Planned Features](https://github.com/NSACloud/RE-Mesh-Editor/milestone/1) | [Change Log](https://github.com/NSACloud/RE-Mesh-Editor?tab=readme-ov-file#change-log)**
 
 **BETA RELEASE, THERE MAY BE BUGS**
 
 
 This addon allows for importing and exporting of RE Engine mesh and mdf2 (material) files natively in Blender.
-### [Download RE Mesh Editor](https://github.com/NSACloud/RE-Mesh-Editor/archive/refs/heads/main.zip)
+### [Download RE Mesh Editor](https://github.com/XenonBaruku/RE-Mesh-Editor/archive/refs/heads/main.zip)
 
 <img width="1888" height="945" alt="image" src="https://github.com/user-attachments/assets/3a072b6e-fa98-43d1-9fb0-34c2942c97a1" />
 
@@ -111,6 +111,8 @@ Be sure to check the box next to RE Mesh Editor in the addons menu. The addon sh
 To update this addon, navigate to Preferences > Add-ons > RE Mesh Editor and press the "Check for update" button.
 
 ## Change Log
+### V0.66.1 - 12/13/2026
+* Added mesh support for Monster Hunter Wilds Ascendance OBT.
 
 ### V0.66 - 3/20/2026
 * Fixed issue where certain materials would be set to use alpha blend when they shouldn't be.

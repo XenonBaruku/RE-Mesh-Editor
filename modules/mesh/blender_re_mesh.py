@@ -1043,8 +1043,10 @@ def exportREMeshFile(filePath,options):
 	addedMaterialsSet = set()
 	dg = bpy.context.evaluated_depsgraph_get()
 	parsedMesh = ParsedREMesh()
-	parsedMesh.boundingBox = None
-	parsedMesh.boundingSphere = None
+	if options["exportMHWAMesh"]:
+		parsedMesh.isMHWAMesh = True
+	parsedMesh.boundingBox = AABB()
+	parsedMesh.boundingSphere = Sphere()
 	newMeshDataList = []
 	vertexGroupsSet = set()
 	weightedBonesSet = set()
@@ -1213,6 +1215,27 @@ def exportREMeshFile(filePath,options):
 					boneBBox.max.y = maxVert[1]
 					boneBBox.max.z = maxVert[2]
 					importedBoneBoundingBoxes[obj.constraints["BoneName"].subtarget] = boneBBox
+				elif obj.get('BoneName'):
+					if obj.data.vertices[0].co[0] < obj.data.vertices[1].co[0] \
+					or obj.data.vertices[0].co[1] < obj.data.vertices[1].co[1] \
+					or obj.data.vertices[0].co[2] < obj.data.vertices[1].co[2]: 
+						minVert = obj.data.vertices[0].co
+						maxVert = obj.data.vertices[1].co
+					else:
+						minVert = obj.data.vertices[1].co
+						maxVert = obj.data.vertices[0].co
+					
+					if armatureObj != None:
+						minVert = minVert @ armatureObj.matrix_world.inverted()#Cancel out the armature rotation
+						maxVert = maxVert @ armatureObj.matrix_world.inverted()
+					boneBBox = AABB()
+					boneBBox.min.x = minVert[0]
+					boneBBox.min.y = minVert[1]
+					boneBBox.min.z = minVert[2]
+					boneBBox.max.x = maxVert[0]
+					boneBBox.max.y = maxVert[1]
+					boneBBox.max.z = maxVert[2]
+					importedBoneBoundingBoxes[obj["BoneName"]] = boneBBox
 			elif objType == "RE_MESH_BOUNDING_BOX":
 				importedMeshBoundingBox = AABB()
 				if obj.data.vertices[0].co[0] < obj.data.vertices[1].co[0] \
@@ -1233,8 +1256,8 @@ def exportREMeshFile(filePath,options):
 				importedMeshBoundingSphere = Sphere()
 				
 				parsedMesh.boundingSphere.x = obj.location[0]
-				parsedMesh.boundingSphere.y = obj.location[1]
-				parsedMesh.boundingSphere.z = obj.location[2]
+				parsedMesh.boundingSphere.y = obj.location[2]
+				parsedMesh.boundingSphere.z = -obj.location[1]
 				parsedMesh.boundingSphere.r = obj.dimensions.x/2
 	if meshLODCollectionList == []:
 		meshLODCollectionList = [targetCollection]

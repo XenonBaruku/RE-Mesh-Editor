@@ -928,6 +928,7 @@ class FileHeader():
 		self.wilds_unkn4 = 0
 		self.wilds_unkn5 = 0
 		self.streamingInfoOffset = 0
+		self.isMHWAMesh = False # Not in file
 		
 	def read(self,file,version):
 		self.magic = read_uint(file)
@@ -1002,10 +1003,20 @@ class FileHeader():
 			self.contentFlag.read(file)
 			self.sf6UnknCount = read_short(file)
 			
-			self.wilds_unkn2 = read_uint(file)
-			self.wilds_unkn3 = read_uint(file)
-			self.wilds_unkn4 = read_uint(file)
-			self.wilds_unkn5 = read_short(file)
+			tmp_data = file.read(22)
+			file.seek(-22, 1)
+			
+			if struct.unpack_from('Q', tmp_data, 6)[0] == 0xFFFFFFFFFFFFFFFF and struct.unpack_from('Q', tmp_data, 14)[0] == 0xFFFFFFFFFFFFFFFF:
+				self.wilds_unkn2 = read_uint(file)
+				self.wilds_unkn3 = read_short(file)
+				self.wilds_unkn4 = read_uint64(file)
+				self.wilds_unkn5 = read_uint64(file)
+				self.is_MHWA = True
+			else:
+				self.wilds_unkn2 = read_uint(file)
+				self.wilds_unkn3 = read_uint(file)
+				self.wilds_unkn4 = read_uint(file)
+				self.wilds_unkn5 = read_short(file)
 				
 			self.verticesOffset = read_uint64(file)
 			self.meshGroupOffset = read_uint64(file)
@@ -1089,10 +1100,16 @@ class FileHeader():
 			write_short(file, self.nameCount)
 			self.contentFlag.write(file)
 			write_short(file, self.sf6UnknCount)
-			write_uint(file, self.wilds_unkn2)
-			write_uint(file, self.wilds_unkn3)
-			write_uint(file, self.wilds_unkn4)
-			write_short(file, self.wilds_unkn5)
+			if version == VERSION_MHWILDS and self.isMHWAMesh == True:
+				write_uint(file, self.wilds_unkn2)
+				write_short(file, self.wilds_unkn3)
+				write_uint64(file, 0xFFFFFFFFFFFFFFFF)
+				write_uint64(file, 0xFFFFFFFFFFFFFFFF)
+			else:
+				write_uint(file, self.wilds_unkn2)
+				write_uint(file, self.wilds_unkn3)
+				write_uint(file, self.wilds_unkn4)
+				write_short(file, self.wilds_unkn5)
 			write_uint64(file, self.verticesOffset)
 			write_uint64(file, self.meshGroupOffset)
 			write_uint64(file, self.shadowMeshGroupOffset)
@@ -1509,6 +1526,7 @@ class REMesh():
 		self.materialNameRemapList = []
 		self.boneNameRemapList = []
 		self.blendShapeNameRemapList = []
+		self.isMHWAMesh = False
 	def read(self,file,version,lodTarget = None,streamingBuffer = None):#LOD target is an int that determines what lod level to import, the rest get ignored
 		self.streamingBuffer = streamingBuffer
 		if streamingBuffer != None:
@@ -1595,6 +1613,8 @@ class REMesh():
 			for i in range(0,blendNameCount):
 				self.blendShapeNameRemapList.append(read_ushort(file))
 	def write(self,file,version):
+		self.fileHeader.isMHWAMesh = self.isMHWAMesh
+		
 		self.fileHeader.write(file,version)
 		
 		if self.fileHeader.meshGroupOffset:
@@ -1998,6 +2018,7 @@ def ParsedREMeshToREMesh(parsedMesh,meshVersion):
 	reMesh = REMesh()
 	
 	reMesh.fileHeader.version = meshFileVersionToInternalVersionDict.get(meshVersion,getNearestRemapVersion(meshVersion))
+	reMesh.isMHWAMesh = parsedMesh.isMHWAMesh
 	#TODO Fix shadow mesh export, causes game to crash. It seems shadow meshes can't have unique lods, even if the sub mesh offsets are still shared. They might only be able to use the existing full lods from the main mesh
 	#parsedMesh.shadowMeshLODList.clear()
 	

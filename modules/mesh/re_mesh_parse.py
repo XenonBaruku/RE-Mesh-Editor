@@ -610,6 +610,7 @@ class ParsedREMesh:
 		self.bufferHasIntFaces = False
 		self.bufferHasExtraWeight = False#Doubled weight buffer, used in MH Wilds
 		self.bufferHasSecondaryWeight = False#DD2 shapekeys
+		self.isMHWAMesh = False
 	
 	def ParseREMesh(self,reMesh,importOptions = {"importAllLOD":True,"importShadowMesh":True,"importOcclusionMesh":True,"importBlendShapes":True}):
 		
